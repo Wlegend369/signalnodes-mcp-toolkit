@@ -1,0 +1,67 @@
+{
+  "status": "ok",
+  "actor": "signalnodes/prediction-markets-intel-mcp",
+  "action": "search_markets",
+  "venues_requested": "all",
+  "generated_at_utc": "2026-12-04T10:15:00Z",
+  "venues_queried": [
+    "polymarket",
+    "kalshi"
+  ],
+  "venues_failed": [],
+  "upstream_errors": {},
+  "result_count": 2,
+  "charged": true,
+  "charged_events": 1,
+  "event_charge_limit_reached": false,
+  "billing": {
+    "event_name": "market-intel",
+    "unit_price_usd": 0.01,
+    "charged": true,
+    "charged_events": 1,
+    "charged_usd": 0.01,
+    "event_charge_limit_reached": false
+  },
+  "counts_by_venue": {
+    "polymarket": 1,
+    "kalshi": 1
+  },
+  "markets": [
+    {
+      "venue": "polymarket",
+      "market_id": "516710",
+      "ticker_or_slug": "fed-rate-cut-december-2026",
+      "token_id": "21742633143463906290569050155826241533067272736897614950488156847949938836455",
+      "question": "Will the Fed cut interest rates in December 2026?",
+      "event_title": "Federal Reserve December 2026 Decision",
+      "yes_bid": 0.62,
+      "yes_ask": 0.63,
+      "yes_mid": 0.625,
+      "no_mid": 0.375,
+      "spread_bps": 100.0,
+      "volume_24h": 482500.0,
+      "liquidity_usd": 185400.0,
+      "open_interest": 312000.0,
+      "close_time_utc": "2026-12-16T19:00:00Z",
+      "url": "https://polymarket.com/event/fed-rate-cut-december-2026"
+    },
+    {
+      "venue": "kalshi",
+      "market_id": "KXFED-26DEC-CUT25",
+      "ticker_or_slug": "KXFED-26DEC-CUT25",
+      "token_id": null,
+      "question": "Will the Federal Reserve cut rates by 25 bps in December 2026?",
+      "event_title": "Fed Interest Rate Decision December 2026",
+      "yes_bid": 0.66,
+      "yes_ask": 0.68,
+      "yes_mid": 0.67,
+      "no_mid": 0.33,
+      "spread_bps": 200.0,
+      "volume_24h": 145200.0,
+      "liquidity_usd": 94000.0,
+      "open_interest": 210500.0,
+      "close_time_utc": "2026-12-16T19:00:00Z",
+      "url": "https://kalshi.com/markets/kxfed-26dec-cut25"
+    }
+  ]
+}

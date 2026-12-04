@@ -1,0 +1,62 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "signalnodes-mcp-toolkit"
+version = "1.0.0"
+description = "Zero-dependency client configs, n8n workflow, offline validator CLI, and sanitized sample payloads for SignalNodes read-only Pay-Per-Event Apify MCP Actors."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+authors = [
+  { name = "SignalNodes" }
+]
+keywords = [
+  "mcp",
+  "model-context-protocol",
+  "apify",
+  "ecommerce-compliance",
+  "gmc-audit",
+  "polymarket",
+  "kalshi",
+  "dmarc",
+  "spf",
+  "tls",
+  "n8n",
+  "ai-agents"
+]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Internet :: WWW/HTTP",
+  "Topic :: Security",
+  "Topic :: Software Development :: Libraries"
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0"
+]
+
+[project.scripts]
+signalnodes-mcp = "src.signalnodes_cli:main"
+
+[project.urls]
+Homepage = "https://github.com/Wlegend369/signalnodes-mcp-toolkit"
+Repository = "https://github.com/Wlegend369/signalnodes-mcp-toolkit"
+"Apify Publisher" = "https://apify.com/signalnodes"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src*"]
+
+[tool.pytest.ini_options]
+addopts = "-p no:cacheprovider"
+testpaths = ["tests"]

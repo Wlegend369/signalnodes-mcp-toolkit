@@ -1,0 +1,19 @@
+{
+  "inputs": [
+    {
+      "type": "promptString",
+      "id": "apify_token",
+      "description": "Apify Personal API Token (export APIFY_TOKEN or enter when prompted)",
+      "password": true
+    }
+  ],
+  "servers": {
+    "signalnodes": {
+      "type": "http",
+      "url": "https://mcp.apify.com/?tools=signalnodes/ecommerce-store-audit-mcp,signalnodes/prediction-markets-intel-mcp,signalnodes/domain-security-deliverability-mcp",
+      "headers": {
+        "Authorization": "Bearer ${APIFY_TOKEN}"
+      }
+    }
+  }
+}

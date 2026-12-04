@@ -1,0 +1,119 @@
+{
+  "ok": true,
+  "actor": "signalnodes/ecommerce-store-audit-mcp",
+  "store_url": "https://shop.example.com/",
+  "domain": "shop.example.com",
+  "platform": "shopify",
+  "status": "audited",
+  "skipped_reason": null,
+  "mode": "standard",
+  "severity_score": 42,
+  "risk_grade": "YELLOW",
+  "score_breakdown": {
+    "broken_product_pages": 18,
+    "shopify_e1_price_inversion": 14,
+    "shopify_e3_sku_defects": 8,
+    "missing_meta_descriptions": 2
+  },
+  "summary": {
+    "total_issues": 5,
+    "products_sampled": 3,
+    "images_checked": 6,
+    "broken_product_pages_count": 1,
+    "broken_images_count": 0,
+    "invalid_price_count": 0,
+    "out_of_stock_count": 0,
+    "schema_gap_count": 0,
+    "missing_identifier_count": 1,
+    "missing_meta_description_count": 1,
+    "shopify_price_inversion_count": 1,
+    "shopify_missing_sku_count": 1,
+    "shopify_duplicate_sku_groups": 0,
+    "shopify_zero_price_count": 0,
+    "shopify_junk_html_count": 0,
+    "shopify_empty_desc_count": 0,
+    "ssrf_blocked_count": 0,
+    "headline": "Audited shop.example.com (shopify): risk=YELLOW (42/100), 5 issue(s) across 3 sampled page(s) and 6 image(s)."
+  },
+  "checks": {
+    "robots": {
+      "checked": true,
+      "allowed_root": true,
+      "sitemaps_declared": [
+        "https://shop.example.com/sitemap.xml"
+      ],
+      "disallowed_paths": []
+    },
+    "sitemap": {
+      "checked": true,
+      "sitemaps_parsed": [
+        "https://shop.example.com/sitemap.xml"
+      ],
+      "urls_found": 48,
+      "product_candidates_found": 20
+    },
+    "product_pages": {
+      "sampled_count": 3,
+      "sampled_urls": [
+        "https://shop.example.com/products/example-item"
+      ],
+      "broken_product_pages": [],
+      "out_of_stock": [],
+      "invalid_prices": [],
+      "missing_identifiers": [
+        "https://shop.example.com/products/example-item"
+      ],
+      "schema_gaps": [],
+      "missing_meta_descriptions": [
+        "https://shop.example.com/products/example-item"
+      ]
+    },
+    "images": {
+      "checked_count": 6,
+      "broken_images": []
+    },
+    "shopify": {
+      "detected": true,
+      "products_scanned": 20,
+      "variants_scanned": 42,
+      "e1_price_inversions": [
+        {
+          "handle": "example-item",
+          "price": 24.99,
+          "compare_at_price": 19.99
+        }
+      ],
+      "e3_sku_defects": {
+        "total_variants": 42,
+        "missing_sku_count": 1,
+        "missing_sku_ratio": 0.0238,
+        "duplicate_sku_group_count": 0,
+        "duplicate_groups": [],
+        "missing_samples": [
+          "example-item"
+        ]
+      },
+      "e4_zero_or_junk_html": {
+        "zero_price_count": 0,
+        "junk_html_count": 0,
+        "empty_desc_count": 0,
+        "zero_price_items": [],
+        "junk_html_items": [],
+        "empty_desc_items": []
+      }
+    },
+    "security": {
+      "ssrf_blocked_urls": []
+    }
+  },
+  "evidence": [
+    {
+      "code": "E1_PRICE_INVERSION",
+      "severity": "HIGH",
+      "url": "https://shop.example.com/products/example-item",
+      "detail": "compare_at_price (19.99) <= price (24.99); invalid strike-through pricing risks GMC sale_price mismatch"
+    }
+  ],
+  "audited_at_utc": "2026-12-04T08:50:00Z",
+  "charged": true
+}

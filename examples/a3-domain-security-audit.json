@@ -1,0 +1,269 @@
+{
+  "actor": "signalnodes/domain-security-deliverability-mcp",
+  "domain": "stripe.com",
+  "mode": "standard",
+  "status": "audited",
+  "skipped_reason": null,
+  "audited_at": "2026-12-04T15:30:00Z",
+  "elapsed_ms": 6890,
+  "charged": true,
+  "compliance_score": 90,
+  "risk_grade": "GREEN",
+  "deliverability_verdict": "READY",
+  "http_probe_blocked": false,
+  "http_probe_reason": null,
+  "spf": {
+    "present": true,
+    "record": "v=spf1 include:_spf.google.com include:mail.zendesk.com -all",
+    "records_count": 1,
+    "multiple_records": false,
+    "multiple_records_domains": [],
+    "all_policy": "-all",
+    "lookup_count": 6,
+    "max_lookups": 10,
+    "exceeds_10_limit": false,
+    "at_10_limit": false,
+    "void_lookup_count": 0,
+    "max_void_lookups": 2,
+    "exceeds_void_limit": false,
+    "has_circular_reference": false,
+    "circular_references": [],
+    "uses_deprecated_ptr": false,
+    "permissive_include_all": false,
+    "missing_include_spf": [],
+    "permerror": false,
+    "temp_error": false,
+    "syntax_warnings": [],
+    "lookup_tree": [
+      {
+        "domain": "stripe.com",
+        "mechanism": "include",
+        "target": "_spf.google.com",
+        "depth": 1
+      }
+    ]
+  },
+  "dmarc": {
+    "present": true,
+    "record": "v=DMARC1; p=reject; rua=mailto:redacted-dmarc-report",
+    "records_count": 1,
+    "multiple_records": false,
+    "policy": "reject",
+    "subdomain_policy": "reject",
+    "adkim": "r",
+    "aspf": "r",
+    "pct": 100,
+    "rua": [
+      "mailto:redacted-dmarc-report"
+    ],
+    "ruf": [],
+    "has_rua": true,
+    "has_ruf": false,
+    "enforced": true
+  },
+  "dkim": {
+    "skipped": false,
+    "checked_selectors": [
+      "google",
+      "selector1",
+      "selector2",
+      "k1",
+      "s1",
+      "default"
+    ],
+    "found_selectors": [
+      "google"
+    ],
+    "revoked_selectors": [],
+    "found": true,
+    "records": [
+      {
+        "selector": "google",
+        "fqdn": "google._domainkey.stripe.com",
+        "valid": true,
+        "revoked": false,
+        "has_v_dkim1": true,
+        "key_type": "rsa",
+        "key_bits_approx": 2048
+      }
+    ]
+  },
+  "mx": {
+    "present": true,
+    "null_mx": false,
+    "provider": "Google Workspace",
+    "providers": [
+      "Google Workspace"
+    ],
+    "records": [
+      {
+        "priority": 1,
+        "host": "aspmx.l.google.com"
+      }
+    ]
+  },
+  "mta_sts": {
+    "txt_present": true,
+    "txt_record": "v=STSv1; id=20250101",
+    "policy_id": "20250101",
+    "policy_fetched": true,
+    "policy_fetch_blocked": false,
+    "policy_fetch_reason": null,
+    "mode": "enforce",
+    "max_age": 604800,
+    "mx_patterns": [
+      "*.google.com"
+    ]
+  },
+  "tls_rpt": {
+    "present": true,
+    "record": "v=TLSRPTv1; rua=mailto:redacted-tls-rpt",
+    "rua": [
+      "mailto:redacted-tls-rpt"
+    ]
+  },
+  "bimi": {
+    "present": true,
+    "record": "v=BIMI1; l=https://stripe.com/bimi.svg; a=https://stripe.com/vmc.pem",
+    "logo_url": "https://stripe.com/bimi.svg",
+    "authority_url": "https://stripe.com/vmc.pem",
+    "has_vmc": true
+  },
+  "dnssec": {
+    "enabled": false,
+    "ad_flag": false,
+    "provider": "cloudflare",
+    "fallback_used": false
+  },
+  "caa": {
+    "present": true,
+    "records": [
+      {
+        "flags": 0,
+        "tag": "issue",
+        "value": "digicert.com"
+      }
+    ],
+    "issuers": [
+      "digicert.com"
+    ],
+    "has_iodef": true
+  },
+  "tls": {
+    "reachable": true,
+    "ssrf_blocked": false,
+    "ip": "35.186.224.25",
+    "has_ip": true,
+    "protocol": "TLSv1.3",
+    "is_tls_1_3": true,
+    "deprecated_protocol": false,
+    "cipher": "TLS_AES_256_GCM_SHA384",
+    "cipher_bits": 256,
+    "cert_valid": true,
+    "cert_error": null,
+    "subject_cn": "stripe.com",
+    "san": [
+      "stripe.com",
+      "www.stripe.com"
+    ],
+    "issuer": "DigiCert Inc",
+    "not_before": "2026-08-01T00:00:00Z",
+    "not_after": "2027-08-01T23:59:59Z",
+    "days_until_expiry": 240,
+    "expired": false,
+    "expiring_soon": false,
+    "error": null
+  },
+  "headers": {
+    "skipped": false,
+    "http_status": 200,
+    "final_url": "https://stripe.com/",
+    "http_probe_blocked": false,
+    "http_probe_reason": null,
+    "present_count": 5,
+    "total_checked": 6,
+    "missing_headers": [
+      "permissions-policy"
+    ],
+    "hsts_max_age": 63072000,
+    "hsts_include_subdomains": true,
+    "hsts_preload": true,
+    "headers": {
+      "strict-transport-security": "max-age=63072000; includeSubDomains; preload",
+      "content-security-policy": "default-src 'self'",
+      "x-content-type-options": "nosniff",
+      "x-frame-options": "SAMEORIGIN",
+      "referrer-policy": "strict-origin-when-cross-origin",
+      "permissions-policy": null
+    }
+  },
+  "security_txt": {
+    "skipped": false,
+    "present": true,
+    "http_probe_blocked": false,
+    "http_probe_reason": null,
+    "contacts_count": 1,
+    "expires": "2027-06-01T00:00:00Z",
+    "expired": false,
+    "has_policy": true,
+    "has_encryption": true
+  },
+  "rdap": {
+    "skipped": false,
+    "available": true,
+    "bootstrap_source": "iana_bootstrap",
+    "queried_domain": "stripe.com",
+    "registrar": "SafeNames Ltd.",
+    "registered_at": "1995-09-12T04:00:00Z",
+    "expires_at": "2029-09-11T04:00:00Z",
+    "last_changed_at": "2026-07-15T10:12:00Z",
+    "days_until_expiry": 1011,
+    "expired": false,
+    "expiring_soon": false,
+    "status": [
+      "client transfer prohibited"
+    ],
+    "transfer_lock": true,
+    "nameservers": [
+      "ns-1037.awsdns-01.org",
+      "ns-1865.awsdns-41.co.uk"
+    ],
+    "dnssec_signed": false,
+    "error": null
+  },
+  "issues": [
+    {
+      "code": "DNSSEC_DISABLED",
+      "severity": "low",
+      "category": "dns_security",
+      "message": "DNSSEC is not validated (DoH AD flag is false).",
+      "remediation": "Enable DNSSEC signing at your DNS host and publish DS records at your registrar."
+    }
+  ],
+  "summary": {
+    "headline": "Audited stripe.com: score=90/100 (GREEN), deliverability=READY, 1 issue(s).",
+    "issues_total": 1,
+    "critical_count": 0,
+    "high_count": 0,
+    "medium_count": 0,
+    "low_count": 1,
+    "info_count": 0,
+    "passed_controls": [
+      "spf",
+      "dmarc",
+      "dkim",
+      "mx",
+      "mta_sts",
+      "tls_rpt",
+      "bimi",
+      "caa",
+      "tls",
+      "headers",
+      "security_txt",
+      "rdap"
+    ],
+    "failed_controls": [
+      "dnssec"
+    ]
+  }
+}

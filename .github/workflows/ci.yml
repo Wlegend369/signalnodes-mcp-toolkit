@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install test dependencies
+        run: python -X utf8 -B -m pip install --upgrade pip pytest
+
+      - name: Validate JSON assets
+        run: |
+          python -X utf8 -B -c "
+          import json, pathlib
+          files = sorted(
+              list(pathlib.Path('configs').glob('*.json'))
+              + list(pathlib.Path('workflows').glob('*.json'))
+              + list(pathlib.Path('examples').glob('*.json'))
+          )
+          assert len(files) >= 9, f'Expected at least 9 JSON files, found {len(files)}'
+          for f in files:
+              json.loads(f.read_text(encoding='utf-8'))
+              print(f'OK: {f}')
+          "
+
+      - name: Run CLI smoke checks
+        run: |
+          python -X utf8 -B -m src.signalnodes_cli --list > /dev/null
+          python -X utf8 -B -m src.signalnodes_cli --demo a1 > /dev/null
+          python -X utf8 -B -m src.signalnodes_cli --demo a2 > /dev/null
+          python -X utf8 -B -m src.signalnodes_cli --demo a3 > /dev/null
+          python -X utf8 -B -m src.signalnodes_cli --demo invalid > /dev/null
+
+      - name: Run offline unit tests
+        run: python -X utf8 -B -m pytest -v -p no:cacheprovider

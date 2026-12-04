@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "signalnodes": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "https://mcp.apify.com/?tools=signalnodes/ecommerce-store-audit-mcp,signalnodes/prediction-markets-intel-mcp,signalnodes/domain-security-deliverability-mcp",
+        "--header",
+        "Authorization: Bearer ${APIFY_TOKEN}"
+      ],
+      "env": {
+        "APIFY_TOKEN": "${APIFY_TOKEN}"
+      }
+    }
+  }
+}
