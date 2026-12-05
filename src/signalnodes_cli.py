@@ -46,18 +46,27 @@ OBFUSCATED_INT_IP_RE = re.compile(r"^(?:0x[0-9a-fA-F]+|[0-9]+)$")
 NODES: dict[str, dict[str, Any]] = {
     "a1": {
         "id": "a1",
-        "name": "E-commerce Storefront & GMC Compliance Audit MCP",
+        "name": "Shopify Store & Product Feed Audit (Google Shopping) MCP",
         "actor_slug": "signalnodes/ecommerce-store-audit-mcp",
         "api_actor_id": "signalnodes~ecommerce-store-audit-mcp",
         "store_url": "https://apify.com/signalnodes/ecommerce-store-audit-mcp",
-        "pricing_model": "Pay-per-event + usage",
+        "public_task_url": "https://apify.com/signalnodes/ecommerce-store-audit-mcp/examples/ecommerce-store-audit-mcp-task",
+        "build": "0.1.3",
+        "pricing_model": "Pure Pay-Per-Event (platform usage included)",
+        "platform_usage_included": True,
         "actor_start_fee_usd": 0.0,
         "ppe_event": "store-audit",
         "unit_price_usd": 0.02,
+        "store_discounts": {
+            "bronze": {"discount_pct": 5, "price_per_1k_usd": 19.0},
+            "silver": {"discount_pct": 10, "price_per_1k_usd": 18.0},
+            "gold": {"discount_pct": 20, "price_per_1k_usd": 16.0},
+        },
         "unit_description": "per audited storefront (status='audited')",
+        "geo_signals": ["llms_txt_present", "ai_crawlers_allowed"],
         "read_only": True,
         "input_fields": [
-            "storeUrls (required, 1..10 public http/https URLs)",
+            "storeUrls (required, 1..10 public http/https URLs; prefill: ['https://www.allbirds.com'])",
             "mode ('quick' | 'standard', default 'standard')",
             "maxProductSamples (int 1..10, default 3)",
             "maxImageSamples (int 0..15, default 6)",
@@ -70,19 +79,27 @@ NODES: dict[str, dict[str, Any]] = {
         "actor_slug": "signalnodes/prediction-markets-intel-mcp",
         "api_actor_id": "signalnodes~prediction-markets-intel-mcp",
         "store_url": "https://apify.com/signalnodes/prediction-markets-intel-mcp",
-        "pricing_model": "Pay-per-event + usage",
+        "public_task_url": "https://apify.com/signalnodes/prediction-markets-intel-mcp/examples/prediction-markets-intel-mcp-task",
+        "build": "0.1.3",
+        "pricing_model": "Pure Pay-Per-Event (platform usage included)",
+        "platform_usage_included": True,
         "actor_start_fee_usd": 0.0,
         "ppe_event": "market-intel",
         "unit_price_usd": 0.01,
+        "store_discounts": {
+            "bronze": {"discount_pct": 5, "price_per_1k_usd": 9.5},
+            "silver": {"discount_pct": 10, "price_per_1k_usd": 9.0},
+            "gold": {"discount_pct": 20, "price_per_1k_usd": 8.0},
+        },
         "unit_description": "per valid market intelligence query",
         "read_only": True,
         "input_fields": [
             "action ('search_markets' | 'orderbook_depth' | 'cross_venue_spread')",
             "venues ('all' | 'polymarket' | 'kalshi')",
-            "query (str 0..120)",
+            "query (str 0..120; empty string returns top volume markets)",
             "limit (int 1..30, default 10)",
             "minLiquidityUsd (num 0..10000000, default 0)",
-            "marketId / tokenId / ticker (regex ^[A-Za-z0-9._:-]{1,128}$)",
+            "marketId / clobAssetId (legacy alias: tokenId) / ticker (regex ^[A-Za-z0-9._:-]{1,128}$)",
             "orderSizeUsd (num 1..1000000, default 1000)",
             "minSpreadBps (int 0..5000, default 50)",
             "minMatchScore (num 0.2..1.0, default 0.45)",
@@ -95,14 +112,23 @@ NODES: dict[str, dict[str, Any]] = {
         "actor_slug": "signalnodes/domain-security-deliverability-mcp",
         "api_actor_id": "signalnodes~domain-security-deliverability-mcp",
         "store_url": "https://apify.com/signalnodes/domain-security-deliverability-mcp",
-        "pricing_model": "Pay-per-event + usage",
+        "public_task_url": "https://apify.com/signalnodes/domain-security-deliverability-mcp/examples/domain-security-deliverability-mcp-task",
+        "build": "0.1.3",
+        "pricing_model": "Pure Pay-Per-Event (platform usage included)",
+        "platform_usage_included": True,
         "actor_start_fee_usd": 0.0,
         "ppe_event": "domain-audit",
         "unit_price_usd": 0.02,
+        "store_discounts": {
+            "bronze": {"discount_pct": 5, "price_per_1k_usd": 19.0},
+            "silver": {"discount_pct": 10, "price_per_1k_usd": 18.0},
+            "gold": {"discount_pct": 20, "price_per_1k_usd": 16.0},
+        },
         "unit_description": "per audited domain (status='audited')",
+        "geo_signals": ["llms_txt_present", "ai_crawlers_allowed"],
         "read_only": True,
         "input_fields": [
-            "domains (required, 1..10 unique public domains)",
+            "domains (required, 1..10 unique public domains; prefill: ['stripe.com'])",
             "mode ('quick' | 'standard' | 'deep', default 'standard')",
             "dkimSelectors (0..8 unique DNS selector labels)",
             "includeHttpHeaders (bool, default true)",
@@ -272,6 +298,7 @@ def _validate_a2(payload: dict[str, Any]) -> tuple[list[str], dict[str, Any]]:
         "limit",
         "minLiquidityUsd",
         "marketId",
+        "clobAssetId",
         "tokenId",
         "ticker",
         "orderSizeUsd",
@@ -309,7 +336,19 @@ def _validate_a2(payload: dict[str, Any]) -> tuple[list[str], dict[str, Any]]:
         errors.append("minLiquidityUsd must be a number between 0 and 10000000")
 
     market_id = _validate_a2_id("marketId", payload.get("marketId"), errors)
-    token_id = _validate_a2_id("tokenId", payload.get("tokenId"), errors)
+    clob_asset_id = _validate_a2_id("clobAssetId", payload.get("clobAssetId"), errors)
+    legacy_token_id = _validate_a2_id("tokenId", payload.get("tokenId"), errors)
+    if (
+        clob_asset_id is not None
+        and legacy_token_id is not None
+        and clob_asset_id != legacy_token_id
+    ):
+        errors.append(
+            "Conflicting clobAssetId and legacy tokenId values provided; supply clobAssetId only or matching values"
+        )
+    effective_clob_asset_id = (
+        clob_asset_id if clob_asset_id is not None else legacy_token_id
+    )
     ticker = _validate_a2_id("ticker", payload.get("ticker"), errors)
 
     order_size = payload.get("orderSizeUsd", 1000)
@@ -331,8 +370,10 @@ def _validate_a2(payload: dict[str, Any]) -> tuple[list[str], dict[str, Any]]:
     if action == "orderbook_depth":
         if venues not in ("polymarket", "kalshi"):
             errors.append("For action='orderbook_depth', venues must be 'polymarket' or 'kalshi'")
-        elif venues == "polymarket" and not (token_id or market_id):
-            errors.append("For Polymarket orderbook_depth, provide tokenId or marketId")
+        elif venues == "polymarket" and not (effective_clob_asset_id or market_id):
+            errors.append(
+                "For Polymarket orderbook_depth, provide clobAssetId (or legacy alias tokenId) or marketId"
+            )
         elif venues == "kalshi" and not ticker:
             errors.append("For Kalshi orderbook_depth, ticker is strictly required")
     elif action == "cross_venue_spread" and venues != "all":
@@ -351,8 +392,8 @@ def _validate_a2(payload: dict[str, Any]) -> tuple[list[str], dict[str, Any]]:
     }
     if market_id is not None:
         clean["marketId"] = market_id
-    if token_id is not None:
-        clean["tokenId"] = token_id
+    if effective_clob_asset_id is not None:
+        clean["clobAssetId"] = effective_clob_asset_id
     if ticker is not None:
         clean["ticker"] = ticker
     return errors, clean
@@ -512,6 +553,8 @@ def list_nodes() -> dict[str, Any]:
         "publisher": "SignalNodes",
         "publisher_url": PUBLISHER_URL,
         "mcp_endpoint": MCP_ENDPOINT_BASE,
+        "actor_build": "0.1.3",
+        "pure_ppe_platform_usage_included": True,
         "zero_startup_fee": True,
         "zero_charge_on_validation_error": True,
         "nodes": [NODES["a1"], NODES["a2"], NODES["a3"]],
@@ -612,7 +655,7 @@ def run_actor(node: str, raw_payload: Any, token: str | None = None) -> tuple[in
             "Authorization": f"Bearer {resolved_token}",
             "Content-Type": "application/json",
             "Accept": "application/json",
-            "User-Agent": "signalnodes-mcp-toolkit/1.0",
+            "User-Agent": "signalnodes-mcp-toolkit/1.1",
         },
     )
     http_timeout = int(validated_input.get("timeoutSec", 20)) + 45

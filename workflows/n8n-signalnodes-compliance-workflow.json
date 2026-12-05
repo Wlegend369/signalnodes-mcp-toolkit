@@ -1,6 +1,22 @@
 {
-  "name": "SignalNodes Dual Compliance Audit (Storefront GMC + Domain SPF/DMARC/TLS)",
+  "name": "SignalNodes Dual Compliance & AI Readiness Audit (Shopify/Google Shopping + Domain SPF/DMARC/TLS)",
   "nodes": [
+    {
+      "parameters": {
+        "content": "## SignalNodes Dual Compliance & AI Search Readiness (Build 0.1.3)\n\nRuns two read-only Pure Pay-Per-Event Apify Actors in parallel:\n- **A1 (`signalnodes/ecommerce-store-audit-mcp`)**: Shopify/Google Shopping product feed QA + `llms.txt` & AI crawler checks (`$0.02`/storefront, platform usage included).\n- **A3 (`signalnodes/domain-security-deliverability-mcp`)**: RFC 7208 SPF 10-lookup cliff, DMARC/DKIM/MTA-STS/TLS/OWASP headers + `llms.txt` & AI crawler checks (`$0.02`/domain, platform usage included).\n\n### Setup\n1. Set `APIFY_TOKEN` in n8n environment variables (optional: `ALERT_WEBHOOK_URL` for Slack/Discord/webhook alerts).\n2. Edit `storeUrl` and `domain` in **Set Audit Targets** (defaults to public demo targets `https://www.allbirds.com` and `stripe.com`).\n3. **HTTP Request vs. Official `n8n-nodes-apify`**: This template uses built-in `HTTP Request` nodes so it imports cleanly on n8n Cloud & self-hosted without installing extra packages. If you have the verified `@apify/n8n-nodes-apify` community node installed, you may swap either HTTP Request node for **Apify -> Run Actor** (or **Run Task** using public tasks `ORic25zaTXMWGd13M` / `jezZ1eciKkWoWqri2`).",
+        "height": 340,
+        "width": 560,
+        "color": 4
+      },
+      "id": "a1b2c3d4-0000-4000-8000-000000000000",
+      "name": "Workflow Overview & Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        180,
+        -120
+      ]
+    },
     {
       "parameters": {},
       "id": "a1b2c3d4-0001-4000-8000-000000000001",
@@ -19,7 +35,7 @@
             {
               "id": "target-store-url",
               "name": "storeUrl",
-              "value": "https://shop.example.com",
+              "value": "https://www.allbirds.com",
               "type": "string"
             },
             {
@@ -72,7 +88,8 @@
         }
       },
       "id": "a1b2c3d4-0003-4000-8000-000000000003",
-      "name": "A1 Storefront GMC Audit",
+      "name": "A1 Shopify Storefront & GEO Audit",
+      "notes": "Zero-dependency built-in HTTP Request calling signalnodes/ecommerce-store-audit-mcp (Build 0.1.3). Alternative: replace with official @apify/n8n-nodes-apify Run Actor or Run Task (ORic25zaTXMWGd13M).",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
@@ -106,6 +123,7 @@
       },
       "id": "a1b2c3d4-0004-4000-8000-000000000004",
       "name": "A3 Domain Security Audit",
+      "notes": "Zero-dependency built-in HTTP Request calling signalnodes/domain-security-deliverability-mcp (Build 0.1.3). Alternative: replace with official @apify/n8n-nodes-apify Run Actor or Run Task (jezZ1eciKkWoWqri2).",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
@@ -130,7 +148,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const items = $input.all();\nconst a1 = items[0]?.json ?? {};\nconst a3 = items[1]?.json ?? items[0]?.json ?? {};\n\nconst storeGrade = a1.risk_grade || 'UNKNOWN';\nconst storeScore = Number(a1.severity_score ?? 0);\nconst domainGrade = a3.risk_grade || 'UNKNOWN';\nconst domainScore = Number(a3.compliance_score ?? 100);\nconst spfCliff = Boolean(a3.spf?.exceeds_10_limit);\nconst deliverability = a3.deliverability_verdict || 'UNKNOWN';\n\nlet alertTier = 'PASS';\nif (storeGrade === 'RED' || domainGrade === 'RED' || spfCliff || deliverability === 'CRITICAL') {\n  alertTier = 'CRITICAL';\n} else if (storeGrade === 'YELLOW' || domainGrade === 'AMBER' || deliverability === 'AT_RISK') {\n  alertTier = 'HIGH';\n}\n\nreturn [\n  {\n    json: {\n      alert_tier: alertTier,\n      requires_alert: alertTier !== 'PASS',\n      store_url: a1.store_url || null,\n      store_risk_grade: storeGrade,\n      store_severity_score: storeScore,\n      domain: a3.domain || null,\n      domain_risk_grade: domainGrade,\n      domain_compliance_score: domainScore,\n      deliverability_verdict: deliverability,\n      spf_exceeds_10_limit: spfCliff,\n      summary: `Dual Compliance Audit => tier=${alertTier} | storefront=${storeGrade} (${storeScore}/100) | domain=${domainGrade} (${domainScore}/100, deliverability=${deliverability})`\n    }\n  }\n];"
+        "jsCode": "const items = $input.all();\nconst a1 = items[0]?.json ?? {};\nconst a3 = items[1]?.json ?? items[0]?.json ?? {};\n\nconst storeGrade = a1.risk_grade || 'UNKNOWN';\nconst storeScore = Number(a1.severity_score ?? 0);\nconst storeLlmsTxt = Boolean(a1.llms_txt_present);\nconst storeAiCrawlers = a1.ai_crawlers_allowed || {};\nconst domainGrade = a3.risk_grade || 'UNKNOWN';\nconst domainScore = Number(a3.compliance_score ?? 100);\nconst domainLlmsTxt = Boolean(a3.llms_txt_present);\nconst domainAiCrawlers = a3.ai_crawlers_allowed || {};\nconst spfCliff = Boolean(a3.spf?.exceeds_10_limit);\nconst deliverability = a3.deliverability_verdict || 'UNKNOWN';\n\nlet alertTier = 'PASS';\nif (storeGrade === 'RED' || domainGrade === 'RED' || spfCliff || deliverability === 'CRITICAL') {\n  alertTier = 'CRITICAL';\n} else if (storeGrade === 'YELLOW' || domainGrade === 'AMBER' || deliverability === 'AT_RISK') {\n  alertTier = 'HIGH';\n}\n\nreturn [\n  {\n    json: {\n      alert_tier: alertTier,\n      requires_alert: alertTier !== 'PASS',\n      store_url: a1.store_url || null,\n      store_risk_grade: storeGrade,\n      store_severity_score: storeScore,\n      store_llms_txt_present: storeLlmsTxt,\n      store_ai_crawlers_allowed: storeAiCrawlers,\n      domain: a3.domain || null,\n      domain_risk_grade: domainGrade,\n      domain_compliance_score: domainScore,\n      domain_llms_txt_present: domainLlmsTxt,\n      domain_ai_crawlers_allowed: domainAiCrawlers,\n      deliverability_verdict: deliverability,\n      spf_exceeds_10_limit: spfCliff,\n      summary: `Dual Compliance & GEO Audit => tier=${alertTier} | storefront=${storeGrade} (${storeScore}/100, llms.txt=${storeLlmsTxt}) | domain=${domainGrade} (${domainScore}/100, deliverability=${deliverability}, llms.txt=${domainLlmsTxt})`\n    }\n  }\n];"
       },
       "id": "a1b2c3d4-0006-4000-8000-000000000006",
       "name": "Classify Combined Risk",
@@ -179,7 +197,7 @@
         "url": "={{ $env.ALERT_WEBHOOK_URL }}",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ text: $json.summary, tier: $json.alert_tier, storefront: $json.store_url, domain: $json.domain, deliverability: $json.deliverability_verdict }) }}",
+        "jsonBody": "={{ JSON.stringify({ text: $json.summary, tier: $json.alert_tier, storefront: $json.store_url, store_llms_txt: $json.store_llms_txt_present, domain: $json.domain, domain_llms_txt: $json.domain_llms_txt_present, deliverability: $json.deliverability_verdict }) }}",
         "options": {
           "timeout": 15000
         }
@@ -234,7 +252,7 @@
       "main": [
         [
           {
-            "node": "A1 Storefront GMC Audit",
+            "node": "A1 Shopify Storefront & GEO Audit",
             "type": "main",
             "index": 0
           },
@@ -246,7 +264,7 @@
         ]
       ]
     },
-    "A1 Storefront GMC Audit": {
+    "A1 Shopify Storefront & GEO Audit": {
       "main": [
         [
           {
@@ -322,7 +340,13 @@
       "name": "SignalNodes"
     },
     {
+      "name": "Shopify"
+    },
+    {
       "name": "Compliance"
+    },
+    {
+      "name": "AI-Readiness"
     },
     {
       "name": "Apify-MCP"

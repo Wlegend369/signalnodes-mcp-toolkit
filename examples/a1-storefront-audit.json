@@ -111,9 +111,16 @@
       "code": "E1_PRICE_INVERSION",
       "severity": "HIGH",
       "url": "https://shop.example.com/products/example-item",
-      "detail": "compare_at_price (19.99) <= price (24.99); invalid strike-through pricing risks GMC sale_price mismatch"
+      "detail": "compare_at_price (19.99) <= price (24.99); invalid strike-through pricing risks Google Shopping (Google Merchant Center) sale_price mismatch"
     }
   ],
-  "audited_at_utc": "2026-12-04T08:50:00Z",
+  "audited_at_utc": "2026-12-06T03:50:00Z",
+  "llms_txt_present": true,
+  "ai_crawlers_allowed": {
+    "GPTBot": true,
+    "ClaudeBot": true,
+    "PerplexityBot": true,
+    "Google-Extended": true
+  },
   "charged": true
 }

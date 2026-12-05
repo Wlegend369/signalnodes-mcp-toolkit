@@ -4,7 +4,7 @@
   "mode": "standard",
   "status": "audited",
   "skipped_reason": null,
-  "audited_at": "2026-12-04T15:30:00Z",
+  "audited_at": "2026-12-06T03:50:00Z",
   "elapsed_ms": 6890,
   "charged": true,
   "compliance_score": 90,
@@ -12,6 +12,13 @@
   "deliverability_verdict": "READY",
   "http_probe_blocked": false,
   "http_probe_reason": null,
+  "llms_txt_present": true,
+  "ai_crawlers_allowed": {
+    "GPTBot": true,
+    "ClaudeBot": true,
+    "PerplexityBot": true,
+    "Google-Extended": true
+  },
   "spf": {
     "present": true,
     "record": "v=spf1 include:_spf.google.com include:mail.zendesk.com -all",

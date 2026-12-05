@@ -55,12 +55,23 @@ def test_cli_list_returns_three_nodes(capsys: pytest.CaptureFixture[str]) -> Non
 def test_cli_list_transparent_pricing(capsys: pytest.CaptureFixture[str]) -> None:
     code, data = _run_main(["--list"], capsys)
     assert code == 0
+    assert data["actor_build"] == "0.1.3"
+    assert data["pure_ppe_platform_usage_included"] is True
     prices = {n["id"]: (n["unit_price_usd"], n["actor_start_fee_usd"]) for n in data["nodes"]}
     assert prices == {
         "a1": (0.02, 0.0),
         "a2": (0.01, 0.0),
         "a3": (0.02, 0.0),
     }
+    by_id = {n["id"]: n for n in data["nodes"]}
+    assert by_id["a1"]["name"] == "Shopify Store & Product Feed Audit (Google Shopping) MCP"
+    for node_id in ("a1", "a2", "a3"):
+        assert by_id[node_id]["platform_usage_included"] is True
+        assert "Pure Pay-Per-Event" in by_id[node_id]["pricing_model"]
+        assert set(by_id[node_id]["store_discounts"].keys()) == {"bronze", "silver", "gold"}
+        assert by_id[node_id]["public_task_url"].startswith("https://apify.com/signalnodes/")
+    for geo_node in ("a1", "a3"):
+        assert by_id[geo_node]["geo_signals"] == ["llms_txt_present", "ai_crawlers_allowed"]
 
 
 # --- 2. --demo tests ---
@@ -85,6 +96,15 @@ def test_cli_demo_all_targets(
         assert data["charged_events"] == 0
     else:
         assert data["charged"] is True
+    if target in ("a1", "a3"):
+        assert isinstance(data["llms_txt_present"], bool)
+        assert isinstance(data["ai_crawlers_allowed"], dict)
+        assert set(data["ai_crawlers_allowed"].keys()) == {
+            "GPTBot",
+            "ClaudeBot",
+            "PerplexityBot",
+            "Google-Extended",
+        }
 
 
 # --- 3. --gen-config tests ---
@@ -123,14 +143,42 @@ def test_validate_a1_valid(capsys: pytest.CaptureFixture[str]) -> None:
 
 def test_validate_a2_search_and_orderbook_and_spread(capsys: pytest.CaptureFixture[str]) -> None:
     for body in (
-        {"action": "search_markets", "venues": "all", "query": "Fed rate cut", "limit": 5},
+        {"action": "search_markets", "venues": "all", "query": "", "limit": 5},
+        {"action": "orderbook_depth", "venues": "polymarket", "clobAssetId": "1234567890", "orderSizeUsd": 500},
         {"action": "orderbook_depth", "venues": "polymarket", "tokenId": "1234567890", "orderSizeUsd": 500},
+        {
+            "action": "orderbook_depth",
+            "venues": "polymarket",
+            "clobAssetId": "1234567890",
+            "tokenId": "1234567890",
+        },
         {"action": "orderbook_depth", "venues": "kalshi", "ticker": "KXFED-26DEC-CUT25"},
         {"action": "cross_venue_spread", "venues": "all", "minSpreadBps": 75, "minMatchScore": 0.5},
     ):
         code, data = _run_main(["--validate", "a2", "--input", json.dumps(body)], capsys)
         assert code == 0
         assert data["ok"] is True
+        if body.get("venues") == "polymarket":
+            assert data["validated_input"]["clobAssetId"] == "1234567890"
+            assert "tokenId" not in data["validated_input"]
+
+
+def test_validate_a2_rejects_conflicting_clob_asset_and_legacy_token_id(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    payload = json.dumps(
+        {
+            "action": "orderbook_depth",
+            "venues": "polymarket",
+            "clobAssetId": "1111111111",
+            "tokenId": "2222222222",
+        }
+    )
+    code, data = _run_main(["--validate", "a2", "--input", payload], capsys)
+    assert code == 2
+    assert data["error_code"] == "VALIDATION_ERROR"
+    assert data["charged_events"] == 0
+    assert any("Conflicting clobAssetId" in e for e in data["errors"])
 
 
 def test_validate_a3_valid_normalizes_domains(capsys: pytest.CaptureFixture[str]) -> None:
@@ -358,13 +406,18 @@ def test_n8n_workflow_json_structure_and_connections() -> None:
     wf_path = REPO_ROOT / "workflows" / "n8n-signalnodes-compliance-workflow.json"
     wf = json.loads(wf_path.read_text(encoding="utf-8"))
     assert isinstance(wf["name"], str) and wf["name"]
-    assert isinstance(wf["nodes"], list) and len(wf["nodes"]) >= 7
+    assert isinstance(wf["nodes"], list) and len(wf["nodes"]) >= 9
     assert isinstance(wf["connections"], dict)
     node_names = {n["name"] for n in wf["nodes"]}
-    assert "A1 Storefront GMC Audit" in node_names
+    assert "Workflow Overview & Setup" in node_names
+    assert "A1 Shopify Storefront & GEO Audit" in node_names
     assert "A3 Domain Security Audit" in node_names
     assert "Classify Combined Risk" in node_names
     assert "Alert Required?" in node_names
+    by_name = {n["name"]: n for n in wf["nodes"]}
+    assert "llms_txt_present" in by_name["Classify Combined Risk"]["parameters"]["jsCode"]
+    assert "ai_crawlers_allowed" in by_name["Classify Combined Risk"]["parameters"]["jsCode"]
+    assert "n8n-nodes-apify" in by_name["Workflow Overview & Setup"]["parameters"]["content"]
     for src_name, edges in wf["connections"].items():
         assert src_name in node_names
         for branch in edges.get("main", []):
@@ -382,3 +435,26 @@ def test_all_example_json_files_valid_and_complete() -> None:
     for filename, (key, val) in expected.items():
         data = json.loads((REPO_ROOT / "examples" / filename).read_text(encoding="utf-8"))
         assert data[key] == val
+        if filename in ("a1-storefront-audit.json", "a3-domain-security-audit.json"):
+            assert data["llms_txt_present"] is True
+            assert data["ai_crawlers_allowed"] == {
+                "GPTBot": True,
+                "ClaudeBot": True,
+                "PerplexityBot": True,
+                "Google-Extended": True,
+            }
+
+
+def test_repo_hygiene_no_forbidden_manifests_or_leaks() -> None:
+    for forbidden in ("glama.json", "smithery.yaml", "server.json"):
+        assert not (REPO_ROOT / forbidden).exists(), f"Forbidden manifest found: {forbidden}"
+    secret_prefix = "apify_" + "api_"
+    local_drive = "D:" + "\\"
+    c_users = "C:" + "\\" + "Users" + "\\"
+    for path in REPO_ROOT.rglob("*"):
+        if not path.is_file() or ".git" in path.parts:
+            continue
+        text = path.read_text(encoding="utf-8", errors="ignore")
+        assert secret_prefix not in text, f"Possible Apify token prefix in {path}"
+        assert local_drive not in text, f"Local D drive path leaked in {path}"
+        assert c_users not in text, f"Local C Users path leaked in {path}"
