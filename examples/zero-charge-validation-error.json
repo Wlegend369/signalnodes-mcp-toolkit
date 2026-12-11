@@ -10,7 +10,7 @@
   "hint": "Provide a JSON object with 'domains' (1-10 unique public DNS domains; duplicates, IPv4/IPv6 literals, localhost, single-label names, and reserved suffixes are blocked), optional 'mode' (['quick', 'standard', 'deep']), 'dkimSelectors' (0-8 valid DNS selector labels), 'includeHttpHeaders' (boolean), 'includeRdap' (boolean), and 'timeoutSec' (integer 5-30). Unknown keys and booleans for integer fields are rejected with zero charge.",
   "billing": {
     "event_name": "domain-audit",
-    "unit_price_usd": 0.02,
+    "unit_price_usd": 0.015,
     "charged_events": 0,
     "estimated_cost_usd": 0.0,
     "limit_reached": false

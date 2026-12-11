@@ -10,7 +10,7 @@
   "servers": {
     "signalnodes": {
       "type": "http",
-      "url": "https://mcp.apify.com/?tools=signalnodes/ecommerce-store-audit-mcp,signalnodes/prediction-markets-intel-mcp,signalnodes/domain-security-deliverability-mcp",
+      "url": "https://mcp.apify.com/?tools=signalnodes/ecommerce-store-audit-mcp,signalnodes/prediction-markets-intel-mcp,signalnodes/domain-security-deliverability-mcp,signalnodes/b2b-company-signals-radar-mcp",
       "headers": {
         "Authorization": "Bearer ${APIFY_TOKEN}"
       }

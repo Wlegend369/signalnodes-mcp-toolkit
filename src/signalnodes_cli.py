@@ -40,6 +40,7 @@ A3_RESERVED_SUFFIXES = A1_RESERVED_SUFFIXES + (".example",)
 
 A2_ID_RE = re.compile(r"^[A-Za-z0-9._:-]{1,128}$")
 A3_SELECTOR_RE = re.compile(r"^[a-z0-9](?:[a-z0-9._-]{0,61}[a-z0-9])?$")
+A4_SLUG_RE = re.compile(r"^[a-z0-9](?:[a-z0-9_-]{0,61}[a-z0-9])?$")
 RFC1035_LABEL_RE = re.compile(r"^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$")
 OBFUSCATED_INT_IP_RE = re.compile(r"^(?:0x[0-9a-fA-F]+|[0-9]+)$")
 
@@ -51,16 +52,16 @@ NODES: dict[str, dict[str, Any]] = {
         "api_actor_id": "signalnodes~ecommerce-store-audit-mcp",
         "store_url": "https://apify.com/signalnodes/ecommerce-store-audit-mcp",
         "public_task_url": "https://apify.com/signalnodes/ecommerce-store-audit-mcp/examples/ecommerce-store-audit-mcp-task",
-        "build": "0.1.3",
+        "build": "0.1.4",
         "pricing_model": "Pure Pay-Per-Event (platform usage included)",
         "platform_usage_included": True,
         "actor_start_fee_usd": 0.0,
         "ppe_event": "store-audit",
-        "unit_price_usd": 0.02,
+        "unit_price_usd": 0.015,
         "store_discounts": {
-            "bronze": {"discount_pct": 5, "price_per_1k_usd": 19.0},
-            "silver": {"discount_pct": 10, "price_per_1k_usd": 18.0},
-            "gold": {"discount_pct": 20, "price_per_1k_usd": 16.0},
+            "bronze": {"discount_pct": 5, "price_per_1k_usd": 14.25},
+            "silver": {"discount_pct": 10, "price_per_1k_usd": 13.5},
+            "gold": {"discount_pct": 20, "price_per_1k_usd": 12.0},
         },
         "unit_description": "per audited storefront (status='audited')",
         "geo_signals": ["llms_txt_present", "ai_crawlers_allowed"],
@@ -80,7 +81,7 @@ NODES: dict[str, dict[str, Any]] = {
         "api_actor_id": "signalnodes~prediction-markets-intel-mcp",
         "store_url": "https://apify.com/signalnodes/prediction-markets-intel-mcp",
         "public_task_url": "https://apify.com/signalnodes/prediction-markets-intel-mcp/examples/prediction-markets-intel-mcp-task",
-        "build": "0.1.3",
+        "build": "0.1.4",
         "pricing_model": "Pure Pay-Per-Event (platform usage included)",
         "platform_usage_included": True,
         "actor_start_fee_usd": 0.0,
@@ -113,16 +114,16 @@ NODES: dict[str, dict[str, Any]] = {
         "api_actor_id": "signalnodes~domain-security-deliverability-mcp",
         "store_url": "https://apify.com/signalnodes/domain-security-deliverability-mcp",
         "public_task_url": "https://apify.com/signalnodes/domain-security-deliverability-mcp/examples/domain-security-deliverability-mcp-task",
-        "build": "0.1.3",
+        "build": "0.1.4",
         "pricing_model": "Pure Pay-Per-Event (platform usage included)",
         "platform_usage_included": True,
         "actor_start_fee_usd": 0.0,
         "ppe_event": "domain-audit",
-        "unit_price_usd": 0.02,
+        "unit_price_usd": 0.015,
         "store_discounts": {
-            "bronze": {"discount_pct": 5, "price_per_1k_usd": 19.0},
-            "silver": {"discount_pct": 10, "price_per_1k_usd": 18.0},
-            "gold": {"discount_pct": 20, "price_per_1k_usd": 16.0},
+            "bronze": {"discount_pct": 5, "price_per_1k_usd": 14.25},
+            "silver": {"discount_pct": 10, "price_per_1k_usd": 13.5},
+            "gold": {"discount_pct": 20, "price_per_1k_usd": 12.0},
         },
         "unit_description": "per audited domain (status='audited')",
         "geo_signals": ["llms_txt_present", "ai_crawlers_allowed"],
@@ -136,12 +137,46 @@ NODES: dict[str, dict[str, Any]] = {
             "timeoutSec (int 5..30, default 15)",
         ],
     },
+    "a4": {
+        "id": "a4",
+        "name": "B2B Company Signals & ATS Hiring Radar MCP (Greenhouse/Lever)",
+        "actor_slug": "signalnodes/b2b-company-signals-radar-mcp",
+        "api_actor_id": "signalnodes~b2b-company-signals-radar-mcp",
+        "store_url": "https://apify.com/signalnodes/b2b-company-signals-radar-mcp",
+        "public_task_url": "https://apify.com/signalnodes/b2b-company-signals-radar-mcp/examples/b2b-company-signals-ats-hiring-quick-audit-stripe",
+        "build": "0.1.1",
+        "pricing_model": "Pure Pay-Per-Event (platform usage included)",
+        "platform_usage_included": True,
+        "actor_start_fee_usd": 0.0,
+        "ppe_event": "company-signal",
+        "unit_price_usd": 0.015,
+        "store_discounts": {
+            "bronze": {"discount_pct": 5, "price_per_1k_usd": 14.25},
+            "silver": {"discount_pct": 10, "price_per_1k_usd": 13.5},
+            "gold": {"discount_pct": 20, "price_per_1k_usd": 12.0},
+        },
+        "unit_description": "per audited company domain (status='audited')",
+        "geo_signals": ["llms_txt_present", "ai_crawlers_allowed"],
+        "read_only": True,
+        "input_fields": [
+            "domains (required, 1..10 unique public domains or http(s) URLs; prefill: ['stripe.com'])",
+            "mode ('quick' | 'standard' | 'deep', default 'standard')",
+            "atsBoardSlugs (0..10 unique lowercase Greenhouse/Lever/Ashby slugs)",
+            "includeJobs (bool, default true; at least one include* track must be true)",
+            "includeTechStack (bool, default true)",
+            "includeStatusPage (bool, default true)",
+            "includeSecurityGeo (bool, default true)",
+            "maxJobTitles (int 1..25, default 10)",
+            "timeoutSec (int 5..30, default 15)",
+        ],
+    },
 }
 
 DEMO_FILES: dict[str, str] = {
     "a1": "a1-storefront-audit.json",
     "a2": "a2-prediction-markets.json",
     "a3": "a3-domain-security-audit.json",
+    "a4": "a4-b2b-company-signals.json",
     "invalid": "zero-charge-validation-error.json",
 }
 
@@ -514,13 +549,156 @@ def _validate_a3(payload: dict[str, Any]) -> tuple[list[str], dict[str, Any]]:
     return errors, clean
 
 
+def _validate_a4(payload: dict[str, Any]) -> tuple[list[str], dict[str, Any]]:
+    allowed_keys = {
+        "domains",
+        "mode",
+        "atsBoardSlugs",
+        "includeJobs",
+        "includeTechStack",
+        "includeStatusPage",
+        "includeSecurityGeo",
+        "maxJobTitles",
+        "timeoutSec",
+    }
+    errors: list[str] = []
+    unknown = sorted(set(payload.keys()) - allowed_keys)
+    if unknown:
+        errors.append(f"Unknown key(s) rejected: {', '.join(unknown)}")
+
+    raw_domains = payload.get("domains")
+    normalized_domains: list[str] = []
+    if not isinstance(raw_domains, list) or not (1 <= len(raw_domains) <= 10):
+        errors.append("domains must be a non-empty list of 1 to 10 unique public domains")
+    else:
+        seen: set[str] = set()
+        for idx, item in enumerate(raw_domains):
+            if not isinstance(item, str) or not item.strip():
+                errors.append(f"domains[{idx}]: must be a non-empty string")
+                continue
+            raw_stripped = item.strip()
+            if "://" in raw_stripped:
+                parsed = urllib.parse.urlsplit(raw_stripped)
+                if parsed.scheme.lower() not in ("http", "https"):
+                    errors.append(f"domains[{idx}]: scheme must be http or https")
+                    continue
+                if parsed.username is not None or parsed.password is not None:
+                    errors.append(f"domains[{idx}]: embedded credentials are forbidden")
+                    continue
+            elif "@" in raw_stripped.split("/", 1)[0]:
+                errors.append(f"domains[{idx}]: embedded credentials are forbidden")
+                continue
+            domain = _normalize_domain(raw_stripped)
+            if not domain:
+                errors.append(f"domains[{idx}]: empty hostname after normalization")
+                continue
+            if _is_ip_literal(domain):
+                errors.append(f"domains[{idx}]: IP literals are not allowed ('{domain}')")
+                continue
+            try:
+                ascii_domain = domain.encode("idna").decode("ascii").lower()
+            except UnicodeError:
+                errors.append(f"domains[{idx}]: invalid IDN domain ('{domain}')")
+                continue
+            if ascii_domain == "localhost" or any(
+                ascii_domain.endswith(suf) for suf in A3_RESERVED_SUFFIXES
+            ):
+                errors.append(f"domains[{idx}]: reserved or local domain rejected ('{ascii_domain}')")
+                continue
+            labels = ascii_domain.split(".")
+            if len(labels) < 2 or len(ascii_domain) > 253 or any(
+                not RFC1035_LABEL_RE.match(lbl) for lbl in labels
+            ):
+                errors.append(f"domains[{idx}]: invalid RFC 1035 public domain ('{ascii_domain}')")
+                continue
+            if ascii_domain in seen:
+                errors.append(f"domains[{idx}]: duplicate normalized domain rejected ('{ascii_domain}')")
+                continue
+            seen.add(ascii_domain)
+            normalized_domains.append(ascii_domain)
+
+    mode = payload.get("mode", "standard")
+    if not isinstance(mode, str) or mode not in ("quick", "standard", "deep"):
+        errors.append("mode must be 'quick', 'standard', or 'deep'")
+
+    raw_slugs = payload.get("atsBoardSlugs", [])
+    clean_slugs: list[str] = []
+    if not isinstance(raw_slugs, list) or len(raw_slugs) > 10:
+        errors.append("atsBoardSlugs must be a list of 0 to 10 unique lowercase ATS slugs")
+    else:
+        seen_slugs: set[str] = set()
+        for idx, slug in enumerate(raw_slugs):
+            if not isinstance(slug, str):
+                errors.append(f"atsBoardSlugs[{idx}]: must be a string")
+                continue
+            s_norm = slug.strip()
+            if not A4_SLUG_RE.match(s_norm):
+                errors.append(
+                    f"atsBoardSlugs[{idx}]: invalid ATS slug ('{slug}'); must match ^[a-z0-9](?:[a-z0-9_-]{{0,61}}[a-z0-9])?$"
+                )
+                continue
+            if s_norm in seen_slugs:
+                errors.append(f"atsBoardSlugs[{idx}]: duplicate ATS slug ('{s_norm}')")
+                continue
+            seen_slugs.add(s_norm)
+            clean_slugs.append(s_norm)
+
+    include_jobs = payload.get("includeJobs", True)
+    if not isinstance(include_jobs, bool):
+        errors.append("includeJobs must be a strict boolean")
+
+    include_tech = payload.get("includeTechStack", True)
+    if not isinstance(include_tech, bool):
+        errors.append("includeTechStack must be a strict boolean")
+
+    include_status = payload.get("includeStatusPage", True)
+    if not isinstance(include_status, bool):
+        errors.append("includeStatusPage must be a strict boolean")
+
+    include_sec_geo = payload.get("includeSecurityGeo", True)
+    if not isinstance(include_sec_geo, bool):
+        errors.append("includeSecurityGeo must be a strict boolean")
+
+    if (
+        isinstance(include_jobs, bool)
+        and isinstance(include_tech, bool)
+        and isinstance(include_status, bool)
+        and isinstance(include_sec_geo, bool)
+        and not (include_jobs or include_tech or include_status or include_sec_geo)
+    ):
+        errors.append(
+            "At least one include* track (includeJobs, includeTechStack, includeStatusPage, includeSecurityGeo) must be true"
+        )
+
+    max_job_titles = payload.get("maxJobTitles", 10)
+    if not _is_strict_int(max_job_titles) or not (1 <= max_job_titles <= 25):
+        errors.append("maxJobTitles must be an integer between 1 and 25 (booleans rejected)")
+
+    timeout_sec = payload.get("timeoutSec", 15)
+    if not _is_strict_int(timeout_sec) or not (5 <= timeout_sec <= 30):
+        errors.append("timeoutSec must be an integer between 5 and 30 (booleans rejected)")
+
+    clean = {
+        "domains": normalized_domains,
+        "mode": mode,
+        "atsBoardSlugs": clean_slugs,
+        "includeJobs": include_jobs,
+        "includeTechStack": include_tech,
+        "includeStatusPage": include_status,
+        "includeSecurityGeo": include_sec_geo,
+        "maxJobTitles": max_job_titles,
+        "timeoutSec": timeout_sec,
+    }
+    return errors, clean
+
+
 def validate_payload(node: str, payload: Any) -> tuple[bool, dict[str, Any]]:
     if node not in NODES:
         return False, {
             "ok": False,
             "error_code": "UNKNOWN_NODE",
             "charged_events": 0,
-            "errors": [f"Unsupported node '{node}'. Choose from: a1, a2, a3."],
+            "errors": [f"Unsupported node '{node}'. Choose from: a1, a2, a3, a4."],
         }
     if not isinstance(payload, dict):
         return False, {
@@ -529,7 +707,12 @@ def validate_payload(node: str, payload: Any) -> tuple[bool, dict[str, Any]]:
             "charged_events": 0,
             "errors": ["Input payload must be a JSON object."],
         }
-    validators = {"a1": _validate_a1, "a2": _validate_a2, "a3": _validate_a3}
+    validators = {
+        "a1": _validate_a1,
+        "a2": _validate_a2,
+        "a3": _validate_a3,
+        "a4": _validate_a4,
+    }
     errors, normalized = validators[node](payload)
     if errors:
         return False, {
@@ -553,11 +736,11 @@ def list_nodes() -> dict[str, Any]:
         "publisher": "SignalNodes",
         "publisher_url": PUBLISHER_URL,
         "mcp_endpoint": MCP_ENDPOINT_BASE,
-        "actor_build": "0.1.3",
+        "toolkit_version": "1.2.0",
         "pure_ppe_platform_usage_included": True,
         "zero_startup_fee": True,
         "zero_charge_on_validation_error": True,
-        "nodes": [NODES["a1"], NODES["a2"], NODES["a3"]],
+        "nodes": [NODES["a1"], NODES["a2"], NODES["a3"], NODES["a4"]],
     }
 
 
@@ -574,7 +757,7 @@ def generate_config(client: str) -> dict[str, Any]:
     path = CONFIGS_DIR / CONFIG_FILES[client]
     if path.is_file():
         return json.loads(path.read_text(encoding="utf-8"))
-    tools_query = ",".join(NODES[k]["actor_slug"] for k in ("a1", "a2", "a3"))
+    tools_query = ",".join(NODES[k]["actor_slug"] for k in ("a1", "a2", "a3", "a4"))
     mcp_url = f"{MCP_ENDPOINT_BASE}?tools={tools_query}"
     if client == "claude-desktop":
         return {
@@ -655,7 +838,7 @@ def run_actor(node: str, raw_payload: Any, token: str | None = None) -> tuple[in
             "Authorization": f"Bearer {resolved_token}",
             "Content-Type": "application/json",
             "Accept": "application/json",
-            "User-Agent": "signalnodes-mcp-toolkit/1.1",
+            "User-Agent": "signalnodes-mcp-toolkit/1.2",
         },
     )
     http_timeout = int(validated_input.get("timeoutSec", 20)) + 45
@@ -696,11 +879,11 @@ def build_parser() -> argparse.ArgumentParser:
     group.add_argument(
         "--list",
         action="store_true",
-        help="List all 3 SignalNodes MCP Actors, pricing, Store URLs, and input fields.",
+        help="List all 4 SignalNodes MCP Actors, pricing, Store URLs, and input fields.",
     )
     group.add_argument(
         "--demo",
-        choices=("a1", "a2", "a3", "invalid"),
+        choices=("a1", "a2", "a3", "a4", "invalid"),
         help="Replay a sanitized offline sample output JSON (zero API token, zero cost).",
     )
     group.add_argument(
@@ -711,12 +894,12 @@ def build_parser() -> argparse.ArgumentParser:
     )
     group.add_argument(
         "--validate",
-        choices=("a1", "a2", "a3"),
+        choices=("a1", "a2", "a3", "a4"),
         help="Run local offline pre-flight validation on --input JSON before calling Apify.",
     )
     group.add_argument(
         "--run",
-        choices=("a1", "a2", "a3"),
+        choices=("a1", "a2", "a3", "a4"),
         help="Validate locally and invoke the public Apify Actor synchronously using APIFY_TOKEN.",
     )
     parser.add_argument(

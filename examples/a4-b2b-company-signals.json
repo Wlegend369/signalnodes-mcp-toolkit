@@ -1,0 +1,113 @@
+{
+  "actor": "signalnodes/b2b-company-signals-radar-mcp",
+  "domain": "stripe.com",
+  "mode": "standard",
+  "status": "audited",
+  "skipped_reason": null,
+  "headline": "stripe.com: ATS, infrastructure, service status, security and trust, AI search (726 open roles)",
+  "signal_completeness_score": 100,
+  "valid_signal_tracks": [
+    "ATS",
+    "infrastructure",
+    "service status",
+    "security and trust",
+    "AI search"
+  ],
+  "enabled_signal_tracks": [
+    "ATS",
+    "infrastructure",
+    "service status",
+    "security and trust",
+    "AI search"
+  ],
+  "ats_provider": "greenhouse",
+  "ats_board_slug": "stripe",
+  "board_status": "active_board",
+  "open_roles_count": 726,
+  "departments_breakdown": {
+    "Engineering": 308,
+    "Sales": 146,
+    "Product": 62
+  },
+  "engineering_hiring_ratio": 0.4242,
+  "remote_roles_count": 116,
+  "top_roles_sample": [
+    {
+      "title": "Staff Backend Engineer, Payments Core",
+      "department": "Engineering",
+      "location": "San Francisco, CA / Remote",
+      "is_remote": true,
+      "url": "https://stripe.com/jobs/search"
+    },
+    {
+      "title": "Enterprise Account Executive",
+      "department": "Sales",
+      "location": "New York, NY",
+      "is_remote": false,
+      "url": "https://stripe.com/jobs/search"
+    }
+  ],
+  "hiring_velocity_signal": "hypergrowth",
+  "cdn_waf": [
+    "Fastly"
+  ],
+  "cloud_hosting": [
+    "Amazon Route 53"
+  ],
+  "frontend_frameworks": [],
+  "email_providers": [
+    "Google Workspace"
+  ],
+  "saas_marketing_stack": [
+    "Stripe",
+    "Atlassian"
+  ],
+  "detected_technologies": [
+    {
+      "name": "Fastly",
+      "category": "cdn_waf",
+      "evidence": "header:x-served-by"
+    },
+    {
+      "name": "Amazon Route 53",
+      "category": "cloud_hosting",
+      "evidence": "ns:awsdns"
+    },
+    {
+      "name": "Google Workspace",
+      "category": "email",
+      "evidence": "mx:aspmx.l.google.com"
+    }
+  ],
+  "tech_stack_count": 5,
+  "http_probe_blocked": false,
+  "status_provider": "stripe_status",
+  "status_url": "https://status.stripe.com/current",
+  "status_indicator": "none",
+  "status_description": "All Systems Operational",
+  "components_count": 6,
+  "active_incidents_count": 0,
+  "active_incident_titles": [],
+  "security_txt_present": true,
+  "security_txt_expires": "2026-12-31T23:59:00.000Z",
+  "security_txt_has_encryption": false,
+  "security_txt_policy_url": null,
+  "contact_schemes": [
+    "https"
+  ],
+  "trust_center_detected": false,
+  "trust_center_url": null,
+  "trust_center_provider": null,
+  "llms_txt_present": true,
+  "llms_txt_url": "https://stripe.com/llms.txt",
+  "llms_txt_bytes": 69815,
+  "ai_crawlers_allowed": {
+    "GPTBot": true,
+    "ClaudeBot": true,
+    "PerplexityBot": true,
+    "Google-Extended": true
+  },
+  "charged": true,
+  "elapsed_ms": 1420,
+  "audited_at": "2026-12-11T02:27:00Z"
+}

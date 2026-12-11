@@ -37,40 +37,47 @@ def _run_main(argv: list[str], capsys: pytest.CaptureFixture[str]) -> tuple[int,
 # --- 1. --list tests ---
 
 
-def test_cli_list_returns_three_nodes(capsys: pytest.CaptureFixture[str]) -> None:
+def test_cli_list_returns_four_nodes(capsys: pytest.CaptureFixture[str]) -> None:
     code, data = _run_main(["--list"], capsys)
     assert code == 0
     assert data["publisher"] == "SignalNodes"
     assert data["publisher_url"] == "https://apify.com/signalnodes"
     assert data["zero_startup_fee"] is True
-    assert len(data["nodes"]) == 3
+    assert len(data["nodes"]) == 4
     slugs = [n["actor_slug"] for n in data["nodes"]]
     assert slugs == [
         "signalnodes/ecommerce-store-audit-mcp",
         "signalnodes/prediction-markets-intel-mcp",
         "signalnodes/domain-security-deliverability-mcp",
+        "signalnodes/b2b-company-signals-radar-mcp",
     ]
 
 
 def test_cli_list_transparent_pricing(capsys: pytest.CaptureFixture[str]) -> None:
     code, data = _run_main(["--list"], capsys)
     assert code == 0
-    assert data["actor_build"] == "0.1.3"
+    assert data["toolkit_version"] == "1.2.0"
     assert data["pure_ppe_platform_usage_included"] is True
     prices = {n["id"]: (n["unit_price_usd"], n["actor_start_fee_usd"]) for n in data["nodes"]}
     assert prices == {
-        "a1": (0.02, 0.0),
+        "a1": (0.015, 0.0),
         "a2": (0.01, 0.0),
-        "a3": (0.02, 0.0),
+        "a3": (0.015, 0.0),
+        "a4": (0.015, 0.0),
     }
     by_id = {n["id"]: n for n in data["nodes"]}
     assert by_id["a1"]["name"] == "Shopify Store & Product Feed Audit (Google Shopping) MCP"
-    for node_id in ("a1", "a2", "a3"):
+    assert by_id["a4"]["name"] == "B2B Company Signals & ATS Hiring Radar MCP (Greenhouse/Lever)"
+    for node_id in ("a1", "a2", "a3", "a4"):
         assert by_id[node_id]["platform_usage_included"] is True
         assert "Pure Pay-Per-Event" in by_id[node_id]["pricing_model"]
         assert set(by_id[node_id]["store_discounts"].keys()) == {"bronze", "silver", "gold"}
         assert by_id[node_id]["public_task_url"].startswith("https://apify.com/signalnodes/")
-    for geo_node in ("a1", "a3"):
+    for p15_node in ("a1", "a3", "a4"):
+        assert by_id[p15_node]["store_discounts"]["bronze"]["price_per_1k_usd"] == 14.25
+        assert by_id[p15_node]["store_discounts"]["silver"]["price_per_1k_usd"] == 13.5
+        assert by_id[p15_node]["store_discounts"]["gold"]["price_per_1k_usd"] == 12.0
+    for geo_node in ("a1", "a3", "a4"):
         assert by_id[geo_node]["geo_signals"] == ["llms_txt_present", "ai_crawlers_allowed"]
 
 
@@ -83,6 +90,7 @@ def test_cli_list_transparent_pricing(capsys: pytest.CaptureFixture[str]) -> Non
         ("a1", "actor", "signalnodes/ecommerce-store-audit-mcp"),
         ("a2", "actor", "signalnodes/prediction-markets-intel-mcp"),
         ("a3", "actor", "signalnodes/domain-security-deliverability-mcp"),
+        ("a4", "actor", "signalnodes/b2b-company-signals-radar-mcp"),
         ("invalid", "error_code", "VALIDATION_ERROR"),
     ],
 )
@@ -96,7 +104,7 @@ def test_cli_demo_all_targets(
         assert data["charged_events"] == 0
     else:
         assert data["charged"] is True
-    if target in ("a1", "a3"):
+    if target in ("a1", "a3", "a4"):
         assert isinstance(data["llms_txt_present"], bool)
         assert isinstance(data["ai_crawlers_allowed"], dict)
         assert set(data["ai_crawlers_allowed"].keys()) == {
@@ -120,6 +128,7 @@ def test_cli_gen_config_all_clients(client: str, capsys: pytest.CaptureFixture[s
     assert "signalnodes/ecommerce-store-audit-mcp" in serialized
     assert "signalnodes/prediction-markets-intel-mcp" in serialized
     assert "signalnodes/domain-security-deliverability-mcp" in serialized
+    assert "signalnodes/b2b-company-signals-radar-mcp" in serialized
 
 
 # --- 4. --validate tests (valid payloads) ---
@@ -196,6 +205,28 @@ def test_validate_a3_valid_normalizes_domains(capsys: pytest.CaptureFixture[str]
     assert code == 0
     assert data["ok"] is True
     assert data["validated_input"]["domains"] == ["stripe.com", "cloudflare.com"]
+
+
+def test_validate_a4_valid_normalizes_domains_and_slugs(capsys: pytest.CaptureFixture[str]) -> None:
+    payload = json.dumps(
+        {
+            "domains": ["HTTPS://Stripe.COM/jobs", "linear.app."],
+            "mode": "standard",
+            "atsBoardSlugs": ["stripe", "linear"],
+            "includeJobs": True,
+            "includeTechStack": True,
+            "includeStatusPage": True,
+            "includeSecurityGeo": True,
+            "maxJobTitles": 10,
+            "timeoutSec": 15,
+        }
+    )
+    code, data = _run_main(["--validate", "a4", "--input", payload], capsys)
+    assert code == 0
+    assert data["ok"] is True
+    assert data["actor_slug"] == "signalnodes/b2b-company-signals-radar-mcp"
+    assert data["validated_input"]["domains"] == ["stripe.com", "linear.app"]
+    assert data["validated_input"]["atsBoardSlugs"] == ["stripe", "linear"]
 
 
 # --- 5. --validate tests (invalid / SSRF / bounds / schema-stripping defenses) ---
@@ -286,6 +317,39 @@ def test_validate_a3_blocks_ip_duplicates_reserved_and_bad_selector(
     assert len(data3["errors"]) >= 2
 
 
+def test_validate_a4_blocks_ssrf_unknown_keys_bad_slugs_and_all_disabled(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    bad_ip = json.dumps({"domains": ["169.254.169.254"]})
+    code1, data1 = _run_main(["--validate", "a4", "--input", bad_ip], capsys)
+    assert code1 == 2
+    assert data1["error_code"] == "VALIDATION_ERROR"
+    assert data1["charged_events"] == 0
+    assert any("IP literals" in e for e in data1["errors"])
+
+    bad_creds = json.dumps({"domains": ["https://user:pass" + "@" + "stripe.com/"]})
+    code2, data2 = _run_main(["--validate", "a4", "--input", bad_creds], capsys)
+    assert code2 == 2
+    assert any("embedded credentials" in e for e in data2["errors"])
+
+    bad_tracks = json.dumps(
+        {
+            "domains": ["stripe.com"],
+            "includeJobs": False,
+            "includeTechStack": False,
+            "includeStatusPage": False,
+            "includeSecurityGeo": False,
+            "maxJobTitles": True,
+            "atsBoardSlugs": ["Bad_Slug!"],
+            "unknownField": 1,
+        }
+    )
+    code3, data3 = _run_main(["--validate", "a4", "--input", bad_tracks], capsys)
+    assert code3 == 2
+    assert data3["charged_events"] == 0
+    assert len(data3["errors"]) >= 4
+
+
 def test_validate_rejects_malformed_json(capsys: pytest.CaptureFixture[str]) -> None:
     code, data = _run_main(["--validate", "a1", "--input", "{not-json"], capsys)
     assert code == 2
@@ -355,6 +419,41 @@ def test_run_calls_public_apify_endpoint_and_returns_items(
     assert data["items"][0]["risk_grade"] == "GREEN"
 
 
+def test_run_a4_calls_public_apify_endpoint_and_blocks_ssrf_locally(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("APIFY_TOKEN", "fake-token-for-a4-test")
+    captured_req = {}
+
+    def fake_urlopen(req, timeout=0):
+        captured_req["url"] = req.full_url
+        captured_req["body"] = json.loads(req.data.decode("utf-8"))
+        return _FakeResponse([{"domain": "stripe.com", "ats_provider": "greenhouse", "open_roles_count": 726}])
+
+    with patch("urllib.request.urlopen", side_effect=fake_urlopen):
+        code, data = _run_main(
+            ["--run", "a4", "--input", '{"domains":["stripe.com"],"mode":"standard"}'],
+            capsys,
+        )
+    assert code == 0
+    assert data["ok"] is True
+    assert (
+        captured_req["url"]
+        == "https://api.apify.com/v2/acts/signalnodes~b2b-company-signals-radar-mcp/run-sync-get-dataset-items"
+    )
+    assert data["items"][0]["ats_provider"] == "greenhouse"
+
+    with patch("urllib.request.urlopen") as mock_open:
+        code_bad, data_bad = _run_main(
+            ["--run", "a4", "--input", '{"domains":["169.254.169.254"]}'],
+            capsys,
+        )
+    assert code_bad == 2
+    assert data_bad["error_code"] == "VALIDATION_ERROR"
+    assert data_bad["charged_events"] == 0
+    mock_open.assert_not_called()
+
+
 def test_run_http_error_does_not_leak_token(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -395,11 +494,13 @@ def test_all_config_files_valid_and_token_safe() -> None:
         assert isinstance(parsed, dict)
         assert "https://mcp.apify.com/" in raw
         assert "${APIFY_TOKEN}" in raw
+        assert "signalnodes/b2b-company-signals-radar-mcp" in raw
 
     shell_text = (REPO_ROOT / "configs" / "claude-code-cli.sh").read_text(encoding="utf-8")
     assert "claude mcp add" in shell_text
     assert "https://mcp.apify.com/" in shell_text
     assert "${APIFY_TOKEN}" in shell_text
+    assert "signalnodes/b2b-company-signals-radar-mcp" in shell_text
 
 
 def test_n8n_workflow_json_structure_and_connections() -> None:
@@ -430,12 +531,17 @@ def test_all_example_json_files_valid_and_complete() -> None:
         "a1-storefront-audit.json": ("risk_grade", "YELLOW"),
         "a2-prediction-markets.json": ("action", "search_markets"),
         "a3-domain-security-audit.json": ("deliverability_verdict", "READY"),
+        "a4-b2b-company-signals.json": ("ats_provider", "greenhouse"),
         "zero-charge-validation-error.json": ("charged_events", 0),
     }
     for filename, (key, val) in expected.items():
         data = json.loads((REPO_ROOT / "examples" / filename).read_text(encoding="utf-8"))
         assert data[key] == val
-        if filename in ("a1-storefront-audit.json", "a3-domain-security-audit.json"):
+        if filename in (
+            "a1-storefront-audit.json",
+            "a3-domain-security-audit.json",
+            "a4-b2b-company-signals.json",
+        ):
             assert data["llms_txt_present"] is True
             assert data["ai_crawlers_allowed"] == {
                 "GPTBot": True,

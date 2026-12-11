@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Register the 3 SignalNodes read-only Pay-Per-Event MCP Actors in Claude Code CLI.
+# Register all 4 SignalNodes read-only Pay-Per-Event MCP Actors in Claude Code CLI.
 # Usage:
 #   export APIFY_TOKEN="your_apify_token"
 #   bash configs/claude-code-cli.sh
@@ -12,7 +12,7 @@ if [[ -z "${APIFY_TOKEN:-}" ]]; then
   exit 1
 fi
 
-MCP_URL="https://mcp.apify.com/?tools=signalnodes/ecommerce-store-audit-mcp,signalnodes/prediction-markets-intel-mcp,signalnodes/domain-security-deliverability-mcp"
+MCP_URL="https://mcp.apify.com/?tools=signalnodes/ecommerce-store-audit-mcp,signalnodes/prediction-markets-intel-mcp,signalnodes/domain-security-deliverability-mcp,signalnodes/b2b-company-signals-radar-mcp"
 
 claude mcp add \
   --transport http \
@@ -20,4 +20,4 @@ claude mcp add \
   "${MCP_URL}" \
   --header "Authorization: Bearer ${APIFY_TOKEN}"
 
-echo "Registered 'signalnodes' MCP server (A1 + A2 + A3) in Claude Code."
+echo "Registered 'signalnodes' MCP server (A1 + A2 + A3 + A4) in Claude Code."
